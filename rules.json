@@ -1,0 +1,152 @@
+{
+  "version": "1.0.0",
+  "synthetic_notice": "All weights, costs, and alerts are synthetic hackathon prototype values.",
+  "delayed_threshold_minutes": 10,
+  "softmax_temperature": 2.0,
+  "hypotheses": [
+    {
+      "id": "attack",
+      "label": "Attack",
+      "description": "Unauthorized actor attempting account compromise, lateral movement, or data exfiltration."
+    },
+    {
+      "id": "legitimate",
+      "label": "Legitimate",
+      "description": "Authorized user activity caused by travel, VPN routing, or a new personal device."
+    },
+    {
+      "id": "misconfiguration",
+      "label": "Misconfiguration",
+      "description": "Benign system or policy issue triggered by a firewall change, scanner, or noisy rule."
+    }
+  ],
+  "source_reliability": {
+    "login_monitor": 0.8,
+    "endpoint": 0.9,
+    "firewall": 0.8,
+    "ids": 0.6,
+    "hr": 0.9
+  },
+  "signal_weights": {
+    "impossible_travel": {
+      "source": "login_monitor",
+      "weights": { "attack": 3, "legitimate": -2, "misconfiguration": 0 }
+    },
+    "failed_login_burst": {
+      "source": "login_monitor",
+      "weights": { "attack": 2, "legitimate": -1, "misconfiguration": 1 }
+    },
+    "new_device": {
+      "source": "login_monitor",
+      "weights": { "attack": 2, "legitimate": -1, "misconfiguration": 0 }
+    },
+    "mfa_passed": {
+      "source": "login_monitor",
+      "weights": { "attack": -2, "legitimate": 2, "misconfiguration": 0 }
+    },
+    "endpoint_clean": {
+      "source": "endpoint",
+      "weights": { "attack": -2, "legitimate": 2, "misconfiguration": 0 }
+    },
+    "malware_detected": {
+      "source": "endpoint",
+      "weights": { "attack": 3, "legitimate": -2, "misconfiguration": -1 }
+    },
+    "corporate_vpn_exit": {
+      "source": "firewall",
+      "weights": { "attack": -2, "legitimate": 3, "misconfiguration": 0 }
+    },
+    "large_outbound_transfer": {
+      "source": "firewall",
+      "weights": { "attack": 3, "legitimate": -1, "misconfiguration": 0 }
+    },
+    "recent_rule_change": {
+      "source": "firewall",
+      "weights": { "attack": -1, "legitimate": 0, "misconfiguration": 3 }
+    },
+    "port_scan_signature": {
+      "source": "ids",
+      "weights": { "attack": 2, "legitimate": -1, "misconfiguration": 1 }
+    },
+    "many_users_same_alert": {
+      "source": "ids",
+      "weights": { "attack": -1, "legitimate": -1, "misconfiguration": 3 }
+    },
+    "travel_record_found": {
+      "source": "hr",
+      "weights": { "attack": -2, "legitimate": 3, "misconfiguration": 0 }
+    }
+  },
+  "missing_evidence": {
+    "attack": [
+      {
+        "label": "malware scan",
+        "satisfied_by_signals": ["malware_detected", "endpoint_clean"]
+      },
+      {
+        "label": "outbound transfer check",
+        "satisfied_by_signals": ["large_outbound_transfer"]
+      },
+      {
+        "label": "user confirmation",
+        "satisfied_by_signals": ["mfa_passed"]
+      }
+    ],
+    "legitimate": [
+      {
+        "label": "travel record",
+        "satisfied_by_signals": ["travel_record_found"]
+      },
+      {
+        "label": "MFA result",
+        "satisfied_by_signals": ["mfa_passed"]
+      },
+      {
+        "label": "VPN log",
+        "satisfied_by_signals": ["corporate_vpn_exit"]
+      }
+    ],
+    "misconfiguration": [
+      {
+        "label": "firewall rule change log",
+        "satisfied_by_signals": ["recent_rule_change"]
+      },
+      {
+        "label": "other affected users",
+        "satisfied_by_signals": ["many_users_same_alert"]
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "monitor",
+      "label": "Monitor",
+      "costs": { "attack": 10, "legitimate": 0, "misconfiguration": 3 },
+      "consequences": {
+        "attack": "High risk: attacker keeps access and may exfiltrate more data.",
+        "legitimate": "No disruption to the employee's active session or work.",
+        "misconfiguration": "Alert noise continues until the rule is reviewed."
+      }
+    },
+    {
+      "id": "verify_user",
+      "label": "Verify user",
+      "costs": { "attack": 4, "legitimate": 1, "misconfiguration": 3 },
+      "consequences": {
+        "attack": "Delays containment briefly while confirming account ownership.",
+        "legitimate": "Minor inconvenience with a quick identity check.",
+        "misconfiguration": "Confirms users are impacted but does not fix the rule."
+      }
+    },
+    {
+      "id": "block_account",
+      "label": "Block account",
+      "costs": { "attack": 1, "legitimate": 8, "misconfiguration": 7 },
+      "consequences": {
+        "attack": "Stops unauthorized access immediately and limits blast radius.",
+        "legitimate": "Locks out a valid employee and interrupts ongoing work.",
+        "misconfiguration": "Disrupts healthy accounts without fixing the bad rule."
+      }
+    }
+  ]
+}
