@@ -1,0 +1,54 @@
+{
+  "id": "travelling_employee",
+  "title": "Travelling Employee",
+  "summary": "Location jump and new device, but VPN exit, MFA pass, and clean endpoint point to valid travel.",
+  "expected_top_hypothesis": "legitimate",
+  "synthetic": true,
+  "alerts": [
+    {
+      "id": "ALT-201",
+      "source": "login_monitor",
+      "signal": "impossible_travel",
+      "description": "Login from Singapore 2 hours after a corporate session in Mumbai for user r.nair.",
+      "entity": "user:r.nair",
+      "event_time": "2026-12-30T11:10:00Z",
+      "received_time": "2026-12-30T11:11:00Z"
+    },
+    {
+      "id": "ALT-202",
+      "source": "login_monitor",
+      "signal": "new_device",
+      "description": "Access from a newly enrolled tablet browser profile for user r.nair.",
+      "entity": "user:r.nair",
+      "event_time": "2026-12-30T11:12:00Z",
+      "received_time": "2026-12-30T11:13:00Z"
+    },
+    {
+      "id": "ALT-203",
+      "source": "firewall",
+      "signal": "corporate_vpn_exit",
+      "description": "Source IP matches the approved corporate VPN gateway in Singapore (SG-VPN-02).",
+      "entity": "user:r.nair",
+      "event_time": "2026-12-30T11:12:30Z",
+      "received_time": "2026-12-30T11:14:00Z"
+    },
+    {
+      "id": "ALT-204",
+      "source": "login_monitor",
+      "signal": "mfa_passed",
+      "description": "Hardware-backed FIDO2 MFA challenge completed on first attempt.",
+      "entity": "user:r.nair",
+      "event_time": "2026-12-30T11:13:00Z",
+      "received_time": "2026-12-30T11:14:30Z"
+    },
+    {
+      "id": "ALT-205",
+      "source": "endpoint",
+      "signal": "endpoint_clean",
+      "description": "Endpoint health check passed with current patches and no suspicious processes.",
+      "entity": "host:TB-1104",
+      "event_time": "2026-12-30T11:15:00Z",
+      "received_time": "2026-12-30T11:17:00Z"
+    }
+  ]
+}

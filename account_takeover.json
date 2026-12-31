@@ -1,0 +1,54 @@
+{
+  "id": "account_takeover",
+  "title": "Account Takeover",
+  "summary": "Suspicious remote login with large outbound transfer, conflicting with a clean endpoint scan.",
+  "expected_top_hypothesis": "attack",
+  "synthetic": true,
+  "alerts": [
+    {
+      "id": "ALT-101",
+      "source": "login_monitor",
+      "signal": "impossible_travel",
+      "description": "Login from Bucharest 18 minutes after a session in Bengaluru for user j.patel.",
+      "entity": "user:j.patel",
+      "event_time": "2026-12-30T09:00:00Z",
+      "received_time": "2026-12-30T09:02:00Z"
+    },
+    {
+      "id": "ALT-102",
+      "source": "login_monitor",
+      "signal": "failed_login_burst",
+      "description": "14 failed SSO attempts followed by a single successful password login.",
+      "entity": "user:j.patel",
+      "event_time": "2026-12-30T09:03:00Z",
+      "received_time": "2026-12-30T09:04:00Z"
+    },
+    {
+      "id": "ALT-103",
+      "source": "login_monitor",
+      "signal": "new_device",
+      "description": "Session started from an unmanaged Linux browser fingerprint not seen before.",
+      "entity": "user:j.patel",
+      "event_time": "2026-12-30T09:04:00Z",
+      "received_time": "2026-12-30T09:05:00Z"
+    },
+    {
+      "id": "ALT-104",
+      "source": "firewall",
+      "signal": "large_outbound_transfer",
+      "description": "4.2 GB uploaded to an external cloud storage endpoint in 6 minutes.",
+      "entity": "user:j.patel",
+      "event_time": "2026-12-30T09:08:00Z",
+      "received_time": "2026-12-30T09:10:00Z"
+    },
+    {
+      "id": "ALT-105",
+      "source": "endpoint",
+      "signal": "endpoint_clean",
+      "description": "Scheduled EDR scan on laptop LT-4821 reported no known malware or tampering.",
+      "entity": "host:LT-4821",
+      "event_time": "2026-12-30T09:09:00Z",
+      "received_time": "2026-12-30T09:12:00Z"
+    }
+  ]
+}

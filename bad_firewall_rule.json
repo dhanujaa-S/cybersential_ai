@@ -1,0 +1,54 @@
+{
+  "id": "bad_firewall_rule",
+  "title": "Bad Firewall Rule",
+  "summary": "Login failures and scan alerts followed by a delayed firewall rule change alert affecting many users.",
+  "expected_top_hypothesis": "misconfiguration",
+  "synthetic": true,
+  "alerts": [
+    {
+      "id": "ALT-301",
+      "source": "login_monitor",
+      "signal": "failed_login_burst",
+      "description": "Multiple retry failures observed from the internal finance VLAN subnet.",
+      "entity": "subnet:10.42.8.0/24",
+      "event_time": "2026-12-30T14:05:00Z",
+      "received_time": "2026-12-30T14:07:00Z"
+    },
+    {
+      "id": "ALT-302",
+      "source": "ids",
+      "signal": "port_scan_signature",
+      "description": "IDS flagged repeated connection retries across ports 443 and 8443.",
+      "entity": "subnet:10.42.8.0/24",
+      "event_time": "2026-12-30T14:06:00Z",
+      "received_time": "2026-12-30T14:09:00Z"
+    },
+    {
+      "id": "ALT-303",
+      "source": "firewall",
+      "signal": "recent_rule_change",
+      "description": "Firewall policy FW-ACL-912 updated during maintenance window; delayed log ingestion.",
+      "entity": "device:FW-CORE-01",
+      "event_time": "2026-12-30T13:55:00Z",
+      "received_time": "2026-12-30T14:15:00Z"
+    },
+    {
+      "id": "ALT-304",
+      "source": "ids",
+      "signal": "many_users_same_alert",
+      "description": "19 separate employees triggered the identical IDS signature within 4 minutes.",
+      "entity": "subnet:10.42.8.0/24",
+      "event_time": "2026-12-30T14:08:00Z",
+      "received_time": "2026-12-30T14:11:00Z"
+    },
+    {
+      "id": "ALT-305",
+      "source": "endpoint",
+      "signal": "endpoint_clean",
+      "description": "Spot-check EDR telemetry across affected hosts shows zero malware detections.",
+      "entity": "group:finance-workstations",
+      "event_time": "2026-12-30T14:12:00Z",
+      "received_time": "2026-12-30T14:14:00Z"
+    }
+  ]
+}
